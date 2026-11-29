@@ -13,7 +13,6 @@ import { parseFeedbackKind, validateMessage } from "@/lib/feedback";
 import { MAX_CATEGORIES, parseCategoryIds } from "@/lib/categories";
 import { FEATURES } from "@/lib/features";
 import { condoNext } from "@/lib/next-path";
-import { MAX_SPECIALTIES } from "@/lib/specialties";
 import { parseBRL } from "@/lib/billing";
 import { parseCondoKind, placeLabels } from "@/lib/condo-kind";
 
@@ -65,7 +64,6 @@ function readSpecialties(fd: FormData): { present: boolean; ids: number[]; custo
   const present = fd.get("has_specialties") === "1";
   const ids = parseCategoryIds(fd.getAll("specialty_id"));
   const custom = str(fd, "custom_specialty").replace(/\s+/g, " ");
-  if (ids.length > MAX_SPECIALTIES) return { present, ids, custom, error: `Escolha no máximo ${MAX_SPECIALTIES} especialidades.` };
   if (custom && (custom.length < 2 || custom.length > 40)) return { present, ids, custom, error: "A especialidade escrita deve ter de 2 a 40 letras." };
   return { present, ids, custom };
 }

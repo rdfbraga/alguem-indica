@@ -1,7 +1,6 @@
 import type { ProviderRow } from "./types";
 
 export type Specialty = { id: number; category_id: number; slug: string; name: string };
-export const MAX_SPECIALTIES = 5;
 
 /** Etiquetas do perfil: as especialidades escolhidas e, por último, a que a pessoa escreveu. */
 export function providerSpecialtyLabels(p: Pick<ProviderRow, "specialty_names" | "custom_specialty">): string[] {

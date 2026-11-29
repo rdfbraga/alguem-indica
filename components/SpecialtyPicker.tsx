@@ -1,9 +1,9 @@
 "use client";
 import type { Category } from "@/lib/types";
-import { MAX_SPECIALTIES, type Specialty } from "@/lib/specialties";
+import type { Specialty } from "@/lib/specialties";
 
 /**
- * Escolha de especialidades (até 5), só para as categorias do perfil que têm especialidades.
+ * Escolha de especialidades (sem limite), só para as categorias do perfil que têm especialidades.
  * Envia as escolhidas em campos escondidos e o texto livre em "custom_specialty".
  */
 export function SpecialtyPicker({
@@ -28,8 +28,7 @@ export function SpecialtyPicker({
 
   const valid = new Set(groups.flatMap((g) => g.items.map((i) => i.id)));
   const selected = value.filter((v) => valid.has(v));
-  const full = selected.length >= MAX_SPECIALTIES;
-  const toggle = (id: number) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : full ? selected : [...selected, id]);
+  const toggle = (id: number) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
 
   return (
     <div className="space-y-3 rounded-2xl border border-navy/10 p-3">
@@ -37,7 +36,7 @@ export function SpecialtyPicker({
       {selected.map((id) => <input key={id} type="hidden" name="specialty_id" value={id} />)}
       <div className="flex items-baseline justify-between gap-2">
         <span className="label !mb-0">Especialidades <span className="font-normal text-navy/55">(opcional)</span></span>
-        <span className="text-xs text-navy/55">{selected.length}/{MAX_SPECIALTIES}</span>
+        <span className="text-xs text-navy/55">{selected.length} {selected.length === 1 ? "escolhida" : "escolhidas"}</span>
       </div>
       <p className="text-xs text-navy/60">Ajuda os vizinhos a achar exatamente o que procuram.</p>
       {groups.map((g) => (
@@ -51,9 +50,8 @@ export function SpecialtyPicker({
                   type="button"
                   key={s.id}
                   aria-pressed={on}
-                  disabled={!on && full}
                   onClick={() => toggle(s.id)}
-                  className={`rounded-full border-2 px-3 py-1 text-sm font-bold transition disabled:opacity-40 ${on ? "border-brand-500 bg-brand-500 text-white" : "border-navy/15 bg-white text-navy hover:border-sky-brand/50"}`}
+                  className={`rounded-full border-2 px-3 py-1 text-sm font-bold transition ${on ? "border-brand-500 bg-brand-500 text-white" : "border-navy/15 bg-white text-navy hover:border-sky-brand/50"}`}
                 >
                   {s.name}
                 </button>
