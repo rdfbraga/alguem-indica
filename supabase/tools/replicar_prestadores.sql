@@ -23,7 +23,7 @@ returns setof text
 language plpgsql as $$
 declare
   v_regiao uuid; v_destino uuid; v_dest_regiao uuid; v_admin uuid;
-  v_total int := 0; v_novo uuid; r record;
+  v_total int := 0; v_pre int := 0; v_novo uuid; r record;
 begin
   select id into v_regiao from public.regions where slug = lower(p_origem_regiao);
   if v_regiao is null then raise exception 'Região de origem "%" não encontrada.', p_origem_regiao; end if;
@@ -32,6 +32,22 @@ begin
   if v_dest_regiao = v_regiao then raise exception 'O destino já está na região de origem: os perfis já são compartilhados, não precisa copiar.'; end if;
   select id into v_admin from auth.users where lower(email) = lower(p_admin_email);
   if v_admin is null then raise exception 'E-mail "%" não encontrado entre os usuários.', p_admin_email; end if;
+
+  -- total de perfis que seriam copiados (mostrado na PRIMEIRA linha da prévia, para aparecer sem rolar a tabela)
+  select count(*) into v_pre from (
+    select p.id from public.providers p
+     where p.status = 'active'
+       and p.condo_id in (select id from public.condominiums where region_id = v_regiao)
+       and not exists (
+         select 1 from public.providers q
+          where q.whatsapp = p.whatsapp
+            and (q.condo_id = v_destino
+                 or (v_dest_regiao is not null and q.condo_id in (select id from public.condominiums where region_id = v_dest_regiao))))
+     limit p_limite) s;
+  if not p_aplicar then
+    return next 'PRÉVIA: ' || v_pre || ' perfis seriam copiados para "' || p_destino_condo || '". Nada foi gravado. Para copiar, troque false por true e rode de novo.';
+    return next '--- primeiros 40 nomes ---';
+  end if;
 
   for r in
     select p.* from public.providers p
@@ -69,7 +85,6 @@ begin
     return next 'PRONTO! ' || v_total || ' perfis copiados para "' || p_destino_condo || '".';
   else
     if v_total > 40 then return next '... e mais ' || (v_total - 40) || ' perfis.'; end if;
-    return next 'PRÉVIA: ' || v_total || ' perfis seriam copiados para "' || p_destino_condo || '". Nada foi gravado. Para copiar, troque false por true e rode de novo.';
   end if;
 end $$;
 
